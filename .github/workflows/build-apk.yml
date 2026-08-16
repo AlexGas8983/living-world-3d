@@ -3,31 +3,37 @@ name: Build Living World 3D APK
 on:
   workflow_dispatch:
   push:
-    branches: [ main ]
+    branches:
+      - main
 
 jobs:
   build:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Скачать репозиторий
-        uses: actions/checkout@v4
+      - name: Checkout
+        uses: actions/checkout@v5
 
       - name: Распаковать проект
         run: |
+          rm -rf game
+          mkdir game
           unzip -o LivingWorld3D_Android_Project.zip -d game
-          rm -rf game/.github
 
-      - name: Собрать APK
-        uses: firebelley/godot-export@v7
+      - name: Установить Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Экспортировать APK
+        uses: firebelley/godot-export@v8.0.0
         with:
-          godot_executable_download_url: https://github.com/godotengine/godot/releases/download/4.5-stable/Godot_v4.5-stable_linux.x86_64.zip
-          godot_export_templates_download_url: https://github.com/godotengine/godot/releases/download/4.5-stable/Godot_v4.5-stable_export_templates.tpz
+          godot_executable_download_url: https://downloads.tuxfamily.org/godotengine/4.5/Godot_v4.5-stable_linux.x86_64.zip
+          godot_export_templates_download_url: https://downloads.tuxfamily.org/godotengine/4.5/Godot_v4.5-stable_export_templates.tpz
           relative_project_path: game
-          archive_output: true
+          archive_output: false
+          presets_to_export: Android
 
-      - name: Сохранить APK
+      - name: Загрузить APK
         uses: actions/upload-artifact@v4
         with:
           name: LivingWorld3D-APK
-          path: game/build/*.apk
+          path: game/*.apk
